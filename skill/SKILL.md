@@ -1,5 +1,5 @@
 ---
-name: conversion-skills
+name: kellySuper_predict_conversion
 description: 解「Trial-to-Paid Conversion」的一套可组合 skill —— 特征工程 / 模型训练 / 校准三件零件,组合成一条预测流水线。需要给试用用户打转化预测分时用我。
 ---
 
