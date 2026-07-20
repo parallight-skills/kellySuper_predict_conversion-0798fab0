@@ -1,5 +1,5 @@
 {
   "name": "kellySuper_predict_conversion",
   "version": "0.1.0",
-  "description": "预测试用用户是否转化为付费(trial-to-paid conversion)的ML流水线skill。三件可组合可单独交易的零件:特征工程(交互项+平方项非线性变换)、集成模型(logistic/MLP/SVM软投票)、阈值校准。经MCP暴露engineer_features(单件)和predict_conversion(组合)。竞技验证accuracy 0.875。"
+  "description": "预测试用用户转付费(trial-to-paid)的ML流水线skill + Lab-06 GPU挑战(FGVC-Aircraft)最佳微调配方。三件可组合零件:特征工程(交互+平方非线性)、集成模型(lr/mlp/svm软投票)、校准。经MCP暴露engineer_features/predict_conversion/gpu_finetune_recipe(只返回配方数据,不触发GPU训练)。竞技:转化0.875(第4) / 飞机分类0.8674(第2)。"
 }

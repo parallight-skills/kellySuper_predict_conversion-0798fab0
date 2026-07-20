@@ -36,6 +36,40 @@ def predict_conversion(test_x: list[list[float]]) -> list[int]:
     return run_pipeline(TRAIN_X, TRAIN_Y, test_x)
 
 
+@mcp.tool()
+def gpu_finetune_recipe() -> dict:
+    """Lab-06 GPU 挑战(FGVC-Aircraft 飞机机型细粒度分类)的最佳微调配方。
+    安全边界: 本工具只返回配方数据,绝不触发 GPU 训练 -- 别人调用不会烧我的额度。"""
+    return {
+        "task": "FGVC-Aircraft variant 分类(100 类细粒度, 3333 张测试)",
+        "best_accuracy": 0.8674,
+        "rank": 2,
+        "ensemble": ["resnet50", "efficientnet_b0"],
+        "inference": "两模型 softmax 概率平均",
+        "recipe": {
+            "epochs": 20,
+            "batch_size": 64,
+            "lr": 3e-4,
+            "optimizer": "Adam(weight_decay=1e-4)",
+            "scheduler": "CosineAnnealingLR(T_max=epochs)",
+            "loss": "CrossEntropyLoss(label_smoothing=0.1)",
+            "resolution": 256,
+            "augmentation": ["Resize(288)->RandomCrop(256)", "RandomHorizontalFlip", "ColorJitter(0.2,0.2,0.2)"],
+            "regularization": ["Mixup(alpha=0.2)", "Dropout(0.5) in head", "label_smoothing=0.1", "weight_decay=1e-4"],
+            "freeze_backbone": False,
+        },
+        "key_insights": [
+            "Rotation 增强伤飞机几何(机型区分靠几何) -> 只用非几何增强(ColorJitter)",
+            "FGVC 强正则配方(Mixup+LS+WD+Cosine)是大杠杆: 80.29%->83.56% (+3.27pp)",
+            "强正则让加轮重新有效: 15ep->20ep +1.68pp",
+            "256 分辨率抓飞机细节: +1.20pp",
+            "双模型集成仅 +0.30pp(两CNN同源数据,错误相关,多样性不足)",
+            "epoch 20 是甜点, 30ep 不涨",
+        ],
+        "safety": "本工具只返回配方数据, 不触发GPU训练",
+    }
+
+
 if __name__ == "__main__":
     remote = "--remote" in sys.argv or os.environ.get("MCP_TRANSPORT") == "sse"
     mcp.run(transport="sse" if remote else "stdio")
